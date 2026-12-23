@@ -69,16 +69,6 @@ type TransactionRow = {
   device: string;
 };
 
-type MenuProduct = {
-  id: string;
-  name: string;
-  category: string;
-  price: number;
-  description: string;
-  availableForBilling: boolean;
-  ordersLabel?: string;
-};
-
 type CategoryItem = {
   id: string;
   name: string;
