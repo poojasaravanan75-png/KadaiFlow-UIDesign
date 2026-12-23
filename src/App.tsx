@@ -79,11 +79,6 @@ type MenuProduct = {
   ordersLabel?: string;
 };
 
-type CartItem = {
-  product: MenuProduct;
-  qty: number;
-};
-
 type CategoryItem = {
   id: string;
   name: string;
