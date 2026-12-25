@@ -595,7 +595,6 @@ export default function App() {
     setActiveNav(item);
   };
 
-  // Synced live with Settings -> Business Profile
   const displayRestaurantName =
     posSettings.businessName?.trim() ||
     registeredRestaurantName ||
@@ -692,7 +691,6 @@ export default function App() {
     setActiveNav('New Bill');
   };
 
-  // Fixed header subtitle for Settings & Customers
   const headerSubtitle = useMemo(() => {
     if (superAdminMode) return 'Super Admin & Lifecycle';
     if (activeNav === 'Settings') {
@@ -742,7 +740,6 @@ export default function App() {
     'Settings',
   ];
 
-  // Keep unused constants referenced cleanly
   void INITIAL_CATEGORIES;
   void INITIAL_ADMIN_RESTAURANTS;
   void SALES_POINTS;
@@ -750,6 +747,10 @@ export default function App() {
   void registeredOwnerName;
   void registeredCity;
   void registeredCuisine;
+
+  const isMoreActive =
+    mobileMoreOpen ||
+    (!superAdminMode && (activeNav === 'Customers' || activeNav === 'Reports'));
 
   const renderSidebarContent = () => (
     <>
@@ -2681,56 +2682,49 @@ export default function App() {
                   aria-label="More navigation options"
                   style={{
                     position: 'fixed',
-                    bottom: '64px',
-                    left: 0,
-                    right: 0,
+                    bottom: '76px',
+                    left: '12px',
+                    right: '12px',
                     zIndex: 50,
                     backgroundColor: isDark ? '#111B21' : '#18181B',
-                    borderTop: isDark
-                      ? '1px solid #2A3942'
-                      : '1px solid #27272A',
-                    borderTopLeftRadius: '14px',
-                    borderTopRightRadius: '14px',
+                    border: isDark ? '1px solid #2A3942' : '1px solid #27272A',
+                    borderRadius: '14px',
                     padding: '12px',
                     display: 'flex',
                     flexDirection: 'column',
                     gap: '6px',
                   }}
                 >
-                  {(['Customers', 'Reports', 'Settings'] as NavTab[]).map(
-                    (item) => {
-                      const active = !superAdminMode && activeNav === item;
-                      return (
-                        <button
-                          key={item}
-                          type="button"
-                          onClick={() => {
-                            handleNavSelect(item);
-                            setMobileMoreOpen(false);
-                          }}
-                          style={{
-                            textAlign: 'left',
-                            backgroundColor: active
-                              ? themeAccentSoft
-                              : isDark
-                              ? '#202C33'
-                              : '#27272A',
-                            color: active ? themeAccentText : '#E9EDEF',
-                            border: active
-                              ? `1px solid ${themeAccent}`
-                              : 'none',
-                            borderRadius: '8px',
-                            padding: '11px 14px',
-                            fontSize: '13px',
-                            fontWeight: 600,
-                            cursor: 'pointer',
-                          }}
-                        >
-                          {item}
-                        </button>
-                      );
-                    }
-                  )}
+                  {(['Customers', 'Reports'] as NavTab[]).map((item) => {
+                    const active = !superAdminMode && activeNav === item;
+                    return (
+                      <button
+                        key={item}
+                        type="button"
+                        onClick={() => {
+                          handleNavSelect(item);
+                          setMobileMoreOpen(false);
+                        }}
+                        style={{
+                          textAlign: 'left',
+                          backgroundColor: active
+                            ? themeAccentSoft
+                            : isDark
+                            ? '#202C33'
+                            : '#27272A',
+                          color: active ? themeAccentText : '#E9EDEF',
+                          border: active ? `1px solid ${themeAccent}` : 'none',
+                          borderRadius: '8px',
+                          padding: '11px 14px',
+                          fontSize: '13px',
+                          fontWeight: 600,
+                          cursor: 'pointer',
+                        }}
+                      >
+                        {item}
+                      </button>
+                    );
+                  })}
                   <button
                     type="button"
                     onClick={() => {
@@ -2770,24 +2764,29 @@ export default function App() {
                   backgroundColor: isDark ? '#111B21' : '#18181B',
                   border: isDark ? '1px solid #2A3942' : 'none',
                   borderRadius: '9999px',
-                  padding: '8px 12px',
+                  padding: '6px 8px',
                   boxShadow:
                     '0 20px 25px -5px rgba(0, 0, 0, 0.1), 0 8px 10px -6px rgba(0, 0, 0, 0.1)',
                   display: 'flex',
                   alignItems: 'center',
                   justifyContent: 'space-between',
+                  gap: '4px',
+                  overflow: 'hidden',
                   boxSizing: 'border-box',
                 }}
               >
                 {(
                   [
                     { label: 'New Bill', tab: 'New Bill', icon: '🧾' },
-                    { label: 'Settings', tab: 'Settings', icon: '🍽️' },
+                    { label: 'Settings', tab: 'Settings', icon: '⚙️' },
                     { label: 'Dashboard', tab: 'Dashboard', icon: '📊' },
                     { label: 'History', tab: 'Bill History', icon: '🕒' },
                   ] as { label: string; tab: NavTab; icon: string }[]
                 ).map((entry) => {
-                  const active = !superAdminMode && activeNav === entry.tab;
+                  const active =
+                    !mobileMoreOpen &&
+                    !superAdminMode &&
+                    activeNav === entry.tab;
                   return (
                     <button
                       key={entry.tab}
@@ -2808,70 +2807,66 @@ export default function App() {
                         display: 'flex',
                         alignItems: 'center',
                         justifyContent: 'center',
-                        gap: '6px',
+                        gap: '5px',
                         cursor: 'pointer',
-                        padding: active ? '8px 14px' : '8px 10px',
+                        padding: active ? '7px 12px' : '7px 8px',
+                        minWidth: 0,
+                        flexShrink: active ? 0 : 1,
+                        whiteSpace: 'nowrap',
                       }}
                     >
-                      <span style={{ fontSize: '15px', lineHeight: 1 }}>
+                      <span
+                        style={{
+                          fontSize: '14px',
+                          lineHeight: 1,
+                          flexShrink: 0,
+                        }}
+                      >
                         {entry.icon}
                       </span>
-                      {active && <span>{entry.label}</span>}
+                      {active && (
+                        <span
+                          style={{
+                            overflow: 'hidden',
+                            textOverflow: 'ellipsis',
+                          }}
+                        >
+                          {entry.label}
+                        </span>
+                      )}
                     </button>
                   );
                 })}
                 <button
                   type="button"
+                  aria-label="More"
                   onClick={() => setMobileMoreOpen((prev) => !prev)}
                   style={{
-                    backgroundColor:
-                      mobileMoreOpen ||
-                      (!superAdminMode &&
-                        (activeNav === 'Customers' ||
-                          activeNav === 'Reports' ||
-                          activeNav === 'Settings'))
-                        ? themeAccentSoft
-                        : 'transparent',
-                    border:
-                      mobileMoreOpen ||
-                      (!superAdminMode &&
-                        (activeNav === 'Customers' ||
-                          activeNav === 'Reports' ||
-                          activeNav === 'Settings'))
-                        ? `1px solid ${themeAccent}`
-                        : 'none',
+                    backgroundColor: isMoreActive
+                      ? themeAccentSoft
+                      : 'transparent',
+                    border: isMoreActive ? `1px solid ${themeAccent}` : 'none',
                     borderRadius: '9999px',
-                    color:
-                      mobileMoreOpen ||
-                      (!superAdminMode &&
-                        (activeNav === 'Customers' ||
-                          activeNav === 'Reports' ||
-                          activeNav === 'Settings'))
-                        ? themeAccentText
-                        : '#8696A0',
+                    color: isMoreActive ? themeAccentText : '#8696A0',
                     fontSize: '12px',
-                    fontWeight: mobileMoreOpen ? 600 : 500,
+                    fontWeight: isMoreActive ? 600 : 500,
                     display: 'flex',
                     alignItems: 'center',
                     justifyContent: 'center',
-                    gap: '6px',
+                    gap: '5px',
                     cursor: 'pointer',
-                    padding:
-                      mobileMoreOpen ||
-                      (!superAdminMode &&
-                        (activeNav === 'Customers' ||
-                          activeNav === 'Reports' ||
-                          activeNav === 'Settings'))
-                        ? '8px 14px'
-                        : '8px 10px',
+                    padding: isMoreActive ? '7px 12px' : '7px 8px',
+                    minWidth: 0,
+                    flexShrink: isMoreActive ? 0 : 1,
+                    whiteSpace: 'nowrap',
                   }}
                 >
-                  <span style={{ fontSize: '15px', lineHeight: 1 }}>⋯</span>
-                  {(mobileMoreOpen ||
-                    (!superAdminMode &&
-                      (activeNav === 'Customers' ||
-                        activeNav === 'Reports' ||
-                        activeNav === 'Settings'))) && <span>More</span>}
+                  <span
+                    style={{ fontSize: '14px', lineHeight: 1, flexShrink: 0 }}
+                  >
+                    ☰
+                  </span>
+                  {isMoreActive && <span>More</span>}
                 </button>
               </nav>
             )}
